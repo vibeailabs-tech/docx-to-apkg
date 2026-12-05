@@ -8,7 +8,7 @@ Một bài đọc thành một bảng, một gói thẻ. Thẻ nằm trong deck 
 bai_doc.docx
     │
     ├─(1) lọc từ gạch chân──► extract/2026_11_23_01.txt
-    ├─(2) bỏ từ đã có, viết TSV──► tsv/2026_11_23_01.tsv
+    ├─(2) viết TSV, giữ cả từ đã gặp──► tsv/2026_11_23_01.tsv
     └─(3) đóng gói SpoonFed++──► output/2026_11_23_01.apkg
 ```
 
@@ -72,7 +72,7 @@ textutil -convert docx FILE.doc
 soffice --headless --convert-to docx FILE.doc
 ```
 
-- Anki dùng note type **SpoonFed++**. Gói thẻ copy đúng id note type từ `docx-to-apkg/template/sample.apkg`, nên Anki tái sử dụng type sẵn có thay vì tạo bản trùng.
+- Anki dùng khuôn **SpoonFed++**. Mỗi file `.apkg` nhân khuôn đó thành một note type riêng, tên `SpoonFed++` cộng mã bài (`SpoonFed++ 2026_11_23_01`). Cùng một chữ Hán ở hai bài là hai note, nên vẫn học được.
 
 ## Cách dùng với agent
 
@@ -93,13 +93,13 @@ Agent sẽ:
 
 1. Chọn mã bài `YYYY_MM_DD_STT` (số thứ tự trong ngày, không ghi đè file cũ).
 2. Lọc từ gạch chân ra `docx-to-apkg/extract/<id>.txt`.
-3. Bỏ từ đã có trong cột `Vocabulary` của mọi `tsv/*.tsv`.
+3. Giữ mọi từ gạch chân, kể cả từ đã có trong `tsv/*.tsv` cũ. Ghi tên những từ đó trong báo cáo.
 4. Viết `docx-to-apkg/tsv/<id>.tsv` đúng 7 cột, rồi kiểm tra.
 5. Chạy `build_apkg.py` → `output/<id>.apkg`.
 
-Trả lời: số từ đã lọc, từ bị bỏ vì trùng (nếu có), đường dẫn extract / TSV / apkg, kết quả kiểm tra 7 cột, và một dòng hướng dẫn import.
+Trả lời: số từ đã lọc, từ đã gặp ở bài cũ (vẫn nằm trong gói này), đường dẫn extract / TSV / apkg, tên note type, kết quả kiểm tra 7 cột, và một dòng hướng dẫn import.
 
-Danh sách rỗng, hoặc mọi từ đều trùng: dừng. Không bịa từ, không viết TSV hay apkg rỗng.
+Danh sách rỗng: dừng. Không bịa từ, không viết TSV hay apkg rỗng.
 
 ## Chạy tay không cần agent
 
@@ -158,24 +158,22 @@ Trong một bảng, `Vocabulary` không được trùng. Ô không chứa ký t�
 
 - Một file `.apkg` cho một bài đọc.
 - Mọi thẻ thuộc deck **Default**.
-- Note type **SpoonFed++**, giữ nguyên id trong `template/sample.apkg`.
-- GUID = `guid_for(note type id, Hanzi)`. Cùng một chữ Hán + cùng note type = cùng một note khi import.
+- Note type mới mỗi bài: `SpoonFed++ YYYY_MM_DD_STT`. Field và mặt thẻ lấy từ khuôn, id thì không. Khuôn trong `template/sample.apkg` chỉ để đọc.
+- GUID = `guid_for(note type id, Hanzi)`. Đổi bài là đổi note type, nên cùng một chữ Hán vẫn là note mới.
 
 ## Nhập vào Anki
 
 File → Import → chọn `.apkg`.
 
-Anki nhận note theo note type cộng Hanzi:
+Anki nhận note theo note type cộng Hanzi. Mỗi bài một note type, nên chữ đã học ở bài khác vẫn vào được và vẫn học được.
 
 | Muốn làm gì | Cách |
 |---|---|
-| Import từ mới | Import bình thường |
-| Từ đã có trong Anki, note đó **đã có audio** | Chọn **Update notes: Never** |
-| Rebuild rồi import lại với mặc định **If newer** | Anki ghi đè note, xoá audio HyperTTS |
+| Import bài mới, kể cả chữ đã có ở bài khác | Import bình thường |
+| Import lại đúng file này, note đã có audio | Chọn **Update notes: Never** |
+| Rebuild cùng một mã bài rồi import với mặc định **If newer** | Anki ghi đè note của bài đó, xoá audio HyperTTS. Bài khác không bị đụng. |
 
-Nếu `output/<id>.apkg` đã tồn tại, đừng build lại trừ khi bạn chủ động rebuild. Lúc import file rebuild, dùng **Update notes: Never** để audio cũ còn.
-
-Cùng một `Hanzi` ở hai bài khác nhau vẫn là một note. Bài sau không tạo thẻ mới cho chữ đó — vì vậy bước 3 của skill đã bỏ từ trùng trước khi viết TSV.
+Nếu `output/<id>.apkg` đã tồn tại, đừng build lại trừ khi bạn chủ động rebuild. Lúc import file rebuild, dùng **Update notes: Never** để audio của bài đó còn.
 
 ## Cấu trúc repo
 

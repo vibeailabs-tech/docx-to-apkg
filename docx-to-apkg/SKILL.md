@@ -1,12 +1,12 @@
 ---
 name: docx-to-apkg
-description: "Turn one Chinese-reading Word .docx into one Anki .apkg. Extract the underlined words, write a 7-column vocabulary TSV named YYYY_MM_DD_STT.tsv, then build a single .apkg of the same name whose cards sit in Anki's Default deck and create no extra decks. Use this skill whenever the user supplies a .docx or .doc and wants Anki cards, an apkg, a vocabulary TSV, underlined-word extraction, docx sang apkg, làm bộ thẻ, lọc từ gạch chân, or the underlined Chinese words from a Word file turned into flashcards, even if they never say the word skill."
+description: "Turn one Chinese-reading Word .docx into one Anki .apkg. Extract the underlined words, write a 7-column vocabulary TSV named YYYY_MM_DD_STT.tsv, then build a single .apkg of the same name whose cards sit in Anki's Default deck and create no extra decks. Each package clones the SpoonFed++ card template into its own note type named with that reading id, so a character already studied on another day stays a separate note and can be studied again. Use this skill whenever the user supplies a .docx or .doc and wants Anki cards, an apkg, a vocabulary TSV, underlined-word extraction, docx sang apkg, làm bộ thẻ, lọc từ gạch chân, or the underlined Chinese words from a Word file turned into flashcards, even if they never say the word skill."
 compatibility: Python 3 standard library only. Reads template/sample.apkg for the SpoonFed++ note type. Does not open the user's Anki collection.
 ---
 
 # DOCX underlined words to one Anki package
 
-One Word file becomes one vocabulary table and one `.apkg`. The package is named after the table. Cards belong to Anki's built-in Default deck, because a card has to sit somewhere and this flow does not create a deck tree.
+One Word file becomes one vocabulary table and one `.apkg`. The package is named after the table. Cards belong to Anki's built-in Default deck.
 
 `<skill-dir>` is the directory containing this SKILL.md. Quote every path. File names may contain spaces.
 
@@ -54,22 +54,15 @@ The script keeps the first occurrence of each word, merges adjacent underlined r
 
 Empty list: stop. Delete the empty extract file if the script created one. Do not invent words, and do not write a TSV or an apkg.
 
-## Step 3 — Drop words already packaged
+## Step 3 — Keep every underlined word
 
-Read the `Vocabulary` column of every `tsv/*.tsv`. Drop any extracted line that already appears there, and keep the original order of the rest. Anki identifies a note by note type plus Hanzi, so a repeated character would not become a new card on import.
-
-If every line was dropped, stop and report the list. Do not write an empty table.
+Every line in the extract becomes one TSV row, in the same order. A word already listed in an older `tsv/*.tsv` still gets its row. Name those repeats in the report. They stay studyable: this package has its own note type, so Anki does not treat them as the older note.
 
 ## Step 4 — Write the TSV
 
-Read `references/chinese-vocab-tsv.md` and follow its column rules. The path rules in this file win over that reference: write `tsv/<id>.tsv`, not a file under `output/`.
+Read `references/chinese-vocab-tsv.md` and follow its column rules. Write `tsv/<id>.tsv`. One row per extract line, same order. Keep a multi-character phrase as one row.
 
-- One row per remaining extract line, same order, no added or removed words. Keep a multi-character phrase as one row.
-- Header, tab-separated, exactly these seven columns: `Vocabulary`, `Pronunciation`, `English`, `Vietnamese`, `Example`, `Sentence Pinyin`, `Sentence Translation`.
-- `Vocabulary` is Chinese characters only. Pronunciation and sentence pinyin use tone marks. The example sentence must contain the vocabulary word.
-- No tab characters inside a cell. `Audio` and `SP` stay empty so HyperTTS can fill them later in Anki.
-
-Check the file before building. Row count must equal the kept word list plus the header, and every row must have 7 fields:
+Check the file before building. Row count must equal the extract list plus the header, and every row must have 7 fields:
 
 ```bash
 awk -F'\t' 'NF!=7{bad++} END{print NR" rows, "(bad+0)" bad"}' "<skill-dir>/tsv/<id>.tsv"
@@ -83,18 +76,19 @@ Fix the table when this check fails. Do not run the builder on a bad table.
 python3 "<skill-dir>/scripts/build_apkg.py" "<skill-dir>/tsv/<id>.tsv"
 ```
 
-The script writes `<output-dir>/<id>.apkg` and leaves `Audio` and `SP` empty. It copies the SpoonFed++ note type from `template/sample.apkg` and keeps that note type's id, so Anki reuses the note type the user already has. GUID stays `guid_for(note type id, Hanzi)`. Changing that function would make every imported word look new.
+The script writes `<output-dir>/<id>.apkg` and leaves `Audio` and `SP` empty. It copies the fields and card template from `template/sample.apkg`, then saves them as a new note type named `SpoonFed++ <id>` (the mold's name plus this reading id). The note type id is derived from `<id>`, not copied from the mold. GUID stays `guid_for(note type id, Hanzi)`. A different reading id is therefore a different note, and a character that already exists from another day imports as a new card.
 
-Leave `template/sample.apkg` untouched. It is a real export. If the user later changes SpoonFed++ in Anki, they replace this mold by exporting one deck that uses only that note type, with "Support older Anki versions" ticked.
+Leave `template/sample.apkg` untouched. It is a real export and only a mold. If the user later changes SpoonFed++ in Anki, they replace this mold by exporting one deck that uses only that note type, with "Support older Anki versions" ticked. Do not point the built package back at the mold's note type id. That is what made repeated characters disappear on import.
 
-If `<output-dir>/<id>.apkg` already exists, stop and ask before building again. A newer package imported with Anki's default "Update notes: If newer" overwrites the note and clears audio already added with HyperTTS. Rebuilding is safe only when the user says to rebuild, and the import should then use "Update notes: Never" so old audio survives.
+If `<output-dir>/<id>.apkg` already exists, stop and ask before building again. Rebuilding the same `<id>` keeps the same note type and the same GUIDs. Importing that rebuild with Anki's default "Update notes: If newer" overwrites those notes and clears audio already added with HyperTTS. Another reading is a different note type and does not touch them. Rebuilding is safe only when the user says to rebuild, and that reimport should use "Update notes: Never" so audio on this reading survives.
 
 ## Report
 
 Reply briefly with:
 
 - how many underlined items were extracted
-- which items were dropped as duplicates, if any
+- which of those already appear in an older TSV, if any
 - path of the extract file, the TSV, and the apkg
+- the note type name (`SpoonFed++ <id>`)
 - the 7-column check result
-- one import line: new characters import normally; characters already in Anki stay one note, so choose "Update notes: Never" when those notes already have audio
+- one import line: import normally. A character already studied on another day is a new note of this reading's note type, so it can be studied again. Choose "Update notes: Never" only when reimporting this same file and those notes already have audio.
