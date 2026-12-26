@@ -1,12 +1,12 @@
 ---
 name: docx-to-apkg
-description: "Turn one Chinese-reading Word .docx into one Anki .apkg. Extract the underlined words, write a 7-column vocabulary TSV named YYYY_MM_DD_STT.tsv, then build a single .apkg of the same name whose cards sit in Anki's Default deck and create no extra decks. Each package clones the SpoonFed++ card template into its own note type named with that reading id, so a character already studied on another day stays a separate note and can be studied again. Use this skill whenever the user supplies a .docx or .doc and wants Anki cards, an apkg, a vocabulary TSV, underlined-word extraction, docx sang apkg, làm bộ thẻ, lọc từ gạch chân, or the underlined Chinese words from a Word file turned into flashcards, even if they never say the word skill."
+description: "Turn one Chinese-reading Word .docx into one Anki .apkg. Extract the underlined words, write a 7-column vocabulary TSV named YYYY_MM_DD_STT.tsv, then build a single .apkg of the same name whose cards sit in a deck named after that reading under B. 读书. Each package clones the SpoonFed++ card template into its own note type named with that reading id, so a character already studied on another day stays a separate note and can be studied again. Use this skill whenever the user supplies a .docx or .doc and wants Anki cards, an apkg, a vocabulary TSV, underlined-word extraction, docx sang apkg, làm bộ thẻ, lọc từ gạch chân, or the underlined Chinese words from a Word file turned into flashcards, even if they never say the word skill."
 compatibility: Python 3 standard library only. Reads template/sample.apkg for the SpoonFed++ note type. Does not open the user's Anki collection.
 ---
 
 # DOCX underlined words to one Anki package
 
-One Word file becomes one vocabulary table and one `.apkg`. The package is named after the table. Cards belong to Anki's built-in Default deck.
+One Word file becomes one vocabulary table and one `.apkg`. The package is named after the table. Cards belong to the reading deck `B. 读书::<YYYY年MM月>::<id>` (or `B. 读书::<id>` if the id does not use the date format).
 
 `<skill-dir>` is the directory containing this SKILL.md. Quote every path. File names may contain spaces.
 
@@ -36,7 +36,7 @@ The workspace shows two folders. This skill is one. The other is `output/`, sitt
 - Optional reading date. Otherwise use today's date in the user's timezone.
 - Optional request for traditional characters. Otherwise write simplified Chinese.
 
-Do not ask for a deck name. This skill does not create decks.
+Do not ask for a deck name. The deck path is derived from the reading id automatically.
 
 ## Step 1 — Choose the reading id
 
@@ -76,7 +76,7 @@ Fix the table when this check fails. Do not run the builder on a bad table.
 python3 "<skill-dir>/scripts/build_apkg.py" "<skill-dir>/tsv/<id>.tsv"
 ```
 
-The script writes `<output-dir>/<id>.apkg` and leaves `Audio` and `SP` empty. It copies the fields and card template from `template/sample.apkg`, then saves them as a new note type named `SpoonFed++ <id>` (the mold's name plus this reading id). The note type id is derived from `<id>`, not copied from the mold. GUID stays `guid_for(note type id, Hanzi)`. A different reading id is therefore a different note, and a character that already exists from another day imports as a new card.
+The script writes `<output-dir>/<id>.apkg` and leaves `Audio` and `SP` empty. It copies the fields and card template from `template/sample.apkg`, then saves them as a new note type named `SpoonFed++ <id>` (the mold's name plus this reading id). The note type id is derived from `<id>`, not copied from the mold. GUID stays `guid_for(note type id, Hanzi)`. A different reading id is therefore a different note, and a character that already exists from another day imports as a new card. Cards are assigned to `B. 读书::<YYYY年MM月>::<id>`; the package also carries the parent decks, so import does not depend on Anki's Default deck.
 
 Leave `template/sample.apkg` untouched. It is a real export and only a mold. If the user later changes SpoonFed++ in Anki, they replace this mold by exporting one deck that uses only that note type, with "Support older Anki versions" ticked. Do not point the built package back at the mold's note type id. That is what made repeated characters disappear on import.
 
@@ -89,6 +89,6 @@ Reply briefly with:
 - how many underlined items were extracted
 - which of those already appear in an older TSV, if any
 - path of the extract file, the TSV, and the apkg
-- the note type name (`SpoonFed++ <id>`)
+- the note type name (`SpoonFed++ <id>`) and deck path (`B. 读书::<YYYY年MM月>::<id>`)
 - the 7-column check result
 - one import line: import normally. A character already studied on another day is a new note of this reading's note type, so it can be studied again. Choose "Update notes: Never" only when reimporting this same file and those notes already have audio.

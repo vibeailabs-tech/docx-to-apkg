@@ -2,7 +2,7 @@
 
 Agent skill biến **các từ được gạch chân trong file Word (.docx)** thành **một bảng từ vựng `.tsv` và một file Anki `.apkg`**.
 
-Một bài đọc thành một bảng, một gói thẻ. Thẻ nằm trong deck **Default** có sẵn của Anki. Skill không tạo deck mới.
+Một bài đọc thành một bảng, một gói thẻ. Thẻ nằm trong deck theo mã bài: `B. 读书::<YYYY年MM月>::<YYYY_MM_DD_STT>`. Gói `.apkg` tự mang theo cây deck này, không phụ thuộc deck **Default**.
 
 ```
 bai_doc.docx
@@ -23,7 +23,7 @@ Cùng bộ với:
 | [`anki-apkg-builder`](https://github.com/vibeailabs-tech/chinese/tree/main/anki-apkg-builder) | Build `.apkg` từ TSV, có cây deck |
 | [Bộ skill `chinese`](https://github.com/vibeailabs-tech/chinese) | Gộp các skill tiếng Trung |
 
-Skill này gộp bước lọc từ và bước đóng gói: **một file Word → một `.apkg`**, không tạo cây deck.
+Skill này gộp bước lọc từ và bước đóng gói: **một file Word → một `.apkg`**, với cây deck tự động theo mã bài.
 
 ## Cài đặt
 
@@ -87,7 +87,7 @@ Tuỳ chọn:
 - Ngày đọc (không nói thì dùng hôm nay theo múi giờ của bạn).
 - Chữ phồn thể (không nói thì viết giản thể).
 
-Không cần đặt tên deck. Skill không tạo deck.
+Không cần đặt tên deck. Skill tự lấy đường dẫn deck từ mã bài.
 
 Agent sẽ:
 
@@ -157,7 +157,7 @@ Trong một bảng, `Vocabulary` không được trùng. Ô không chứa ký t�
 ### 3. `output/YYYY_MM_DD_STT.apkg`
 
 - Một file `.apkg` cho một bài đọc.
-- Mọi thẻ thuộc deck **Default**.
+- Mọi thẻ thuộc deck `B. 读书::<YYYY年MM月>::<YYYY_MM_DD_STT>`; deck gốc `B. 读书` và deck tháng cũng nằm trong gói.
 - Note type mới mỗi bài: `SpoonFed++ YYYY_MM_DD_STT`. Field và mặt thẻ lấy từ khuôn, id thì không. Khuôn trong `template/sample.apkg` chỉ để đọc.
 - GUID = `guid_for(note type id, Hanzi)`. Đổi bài là đổi note type, nên cùng một chữ Hán vẫn là note mới.
 

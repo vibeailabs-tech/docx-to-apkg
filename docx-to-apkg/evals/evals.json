@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Mình có bài đọc ngắn ở docx-to-apkg/evals/files/bai_ngan.docx, mấy từ gạch chân cần làm thẻ Anki. Chạy luôn thành file apkg giùm, ngày đọc 2026-11-23.",
-      "expected_output": "extract/2026_11_23_01.txt lists 喜欢, 茶, and 学习 in that order. tsv/2026_11_23_01.tsv has the header plus 3 rows and exactly 7 columns. output/2026_11_23_01.apkg is the only new file in output/, contains 3 notes, and its only deck is Default.",
+      "expected_output": "extract/2026_11_23_01.txt lists 喜欢, 茶, and 学习 in that order. tsv/2026_11_23_01.tsv has the header plus 3 rows and exactly 7 columns. output/2026_11_23_01.apkg is the only new file in output/, contains 3 notes, and its cards use the deck B. 读书::2026年11月::2026_11_23_01.",
       "files": ["evals/files/bai_ngan.docx"]
     },
     {
