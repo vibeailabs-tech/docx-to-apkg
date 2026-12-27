@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, csv, hashlib, html, json, re, sqlite3, tempfile, time, unicodedata, zipfile
+import argparse, csv, datetime, hashlib, html, json, re, sqlite3, tempfile, time, unicodedata, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,11 +65,13 @@ def dumps(o):
 def read_tsv(path):
     with open(path, encoding="utf-8-sig", newline="") as f:
         rows = [[c.strip() for c in r] for r in csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE) if any(c.strip() for c in r)]
+    if not rows:
+        raise SystemExit(f"{path.name}: empty file")
     header, data = rows[0], rows[1:]
     if header != list(COLUMN_TO_FIELD):
         raise SystemExit(f"{path.name}: unexpected header {header}, expected {list(COLUMN_TO_FIELD)}")
     for n, r in enumerate(data, 2):
-        if len(r) != len(header) or not r[0]:
+        if len(r) != len(header) or not all(r):
             raise SystemExit(f"{path.name}: bad row #{n}: {r}")
     return [dict(zip(header, r)) for r in data]
 
@@ -127,7 +129,12 @@ def main():
             raise SystemExit(f"{TEMPLATE}: missing Default deck")
 
         root_deck = "B. 读书"
-        date_parts = re.fullmatch(r"(\d{4})_(\d{2})_\d{2}_\d{2}", reading_id)
+        date_parts = re.fullmatch(r"(\d{4})_(\d{2})_(\d{2})_\d{2}", reading_id)
+        if date_parts:
+            try:
+                datetime.date(*map(int, date_parts.groups()))
+            except ValueError:
+                raise SystemExit(f"{reading_id}: not a real date")
         parent_deck = f"{root_deck}::{date_parts.group(1)}年{date_parts.group(2)}月" if date_parts else root_deck
         leaf_deck = f"{parent_deck}::{reading_id}"
         deck_entries = []

@@ -9,8 +9,8 @@
     },
     {
       "id": 2,
-      "prompt": "Thêm một bài nữa cùng ngày, file docx-to-apkg/evals/files/bai_tiep.docx. Làm apkg như bài trước. Từ nào đã có ở bài 2026_11_23_01 thì đừng đưa vào bài mới.",
-      "expected_output": "The new id is 2026_11_23_02. 茶 is reported as already present in the first TSV and is still a row in the new TSV. The new TSV and apkg contain 茶 and 朋友. The two packages use different note types, SpoonFed++ 2026_11_23_01 and SpoonFed++ 2026_11_23_02, so 茶 is a separate note in each. output/ still has no deck folders and no TSV files.",
+      "prompt": "Thêm một bài nữa cùng ngày, file docx-to-apkg/evals/files/bai_tiep.docx. Làm apkg như bài trước. Từ nào đã có ở bài 2026_11_23_01 thì báo mình biết.",
+      "expected_output": "The new id is 2026_11_23_02. 茶 is reported as already present in the first TSV and is still a row in the new TSV. The new TSV and apkg contain 朋友 and 茶, in that order. The two packages use different note types, SpoonFed++ 2026_11_23_01 and SpoonFed++ 2026_11_23_02, so 茶 is a separate note in each. Their cards use the decks B. 读书::2026年11月::2026_11_23_01 and B. 读书::2026年11月::2026_11_23_02. output/ contains only .apkg files.",
       "files": ["evals/files/bai_tiep.docx"]
     },
     {

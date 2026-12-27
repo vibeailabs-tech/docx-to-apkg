@@ -50,7 +50,7 @@ Example: `tsv/2026_11_23_01.tsv` already exists, so the next reading is `2026_11
 python3 "<skill-dir>/scripts/docx_underlined_words.py" "/path/to/file.docx" -o "<skill-dir>/extract/<id>.txt"
 ```
 
-The script keeps the first occurrence of each word, merges adjacent underlined runs into one phrase, and prints the list. It only reads the document body, so words underlined in headers, footnotes, or comments are absent.
+The script keeps the first occurrence of each word, merges adjacent underlined runs into one phrase (a tab or line break separates them), trims Western and Chinese punctuation at both ends, skips ruby pinyin, and prints the list. It only reads the document body, so words underlined in headers, footnotes, or comments are absent.
 
 Empty list: stop. Delete the empty extract file if the script created one. Do not invent words, and do not write a TSV or an apkg.
 
@@ -62,10 +62,11 @@ Every line in the extract becomes one TSV row, in the same order. A word already
 
 Read `references/chinese-vocab-tsv.md` and follow its column rules. Write `tsv/<id>.tsv`. One row per extract line, same order. Keep a multi-character phrase as one row.
 
-Check the file before building. Row count must equal the extract list plus the header, and every row must have 7 fields:
+Check the file before building. Every row must have 7 non-empty fields, and the Vocabulary column must match the extract line for line (`diff` prints nothing):
 
 ```bash
 awk -F'\t' 'NF!=7{bad++} END{print NR" rows, "(bad+0)" bad"}' "<skill-dir>/tsv/<id>.tsv"
+tail -n +2 "<skill-dir>/tsv/<id>.tsv" | cut -f1 | diff - "<skill-dir>/extract/<id>.txt"
 ```
 
 Fix the table when this check fails. Do not run the builder on a bad table.
@@ -90,5 +91,5 @@ Reply briefly with:
 - which of those already appear in an older TSV, if any
 - path of the extract file, the TSV, and the apkg
 - the note type name (`SpoonFed++ <id>`) and deck path (`B. 读书::<YYYY年MM月>::<id>`)
-- the 7-column check result
+- the 7-column and extract-match check results
 - one import line: import normally. A character already studied on another day is a new note of this reading's note type, so it can be studied again. Choose "Update notes: Never" only when reimporting this same file and those notes already have audio.

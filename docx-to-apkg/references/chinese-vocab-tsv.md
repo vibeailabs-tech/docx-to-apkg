@@ -20,7 +20,7 @@ Vocabulary	Pronunciation	English	Vietnamese	Example	Sentence Pinyin	Sentence Tra
 
 - Always include the header row.
 - One vocabulary item per row.
-- No tab characters inside a cell.
+- No tab characters inside a cell, and no empty cells.
 - Prefer simplified Chinese unless the user requests traditional Chinese.
 - If a character or phrase is ambiguous, use the sense from the reading.
 - After writing, confirm every row has exactly seven fields.
